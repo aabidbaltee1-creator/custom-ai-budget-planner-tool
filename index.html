@@ -1,0 +1,1218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Custom AI Budget Planner Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2ee; --panel:#ffffff; --panel2:#f4f7f4; --ink:#12241c; --muted:#5d6f65;
+  --line:#dce5dc; --brand:#0f3d2e; --brand2:#14634a; --lime:#c8e64a; --lime-ink:#243300;
+  --amber:#b97a12; --amber-bg:#fdf3e0; --red:#b3261e; --red-bg:#fdecea;
+  --green-bg:#e6f4ea; --radius:18px;
+  --shadow:0 10px 30px rgba(15,61,46,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0c1511; --panel:#14201a; --panel2:#1a2a21; --ink:#eaf2ec; --muted:#9db3a6;
+    --line:#26382e; --brand:#0f3d2e; --brand2:#1d7a5b; --lime:#c8e64a;
+    --amber:#e0a63f; --amber-bg:#2c2412; --red:#f08a82; --red-bg:#331a18;
+    --green-bg:#173325; --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Manrope",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+h1,h2,h3{font-family:"Sora",system-ui,sans-serif;margin:0}
+button,input,select{font:inherit}
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.75rem}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+
+/* Hero */
+.hero{background:var(--brand);color:#fff;border-radius:24px;padding:28px 24px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-70px;top:-70px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(200,230,74,.35),transparent 65%)}
+.hero .tag{display:inline-block;background:rgba(200,230,74,.18);color:var(--lime);font-weight:800;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
+.hero h1{font-size:clamp(1.7rem,4.5vw,2.6rem);line-height:1.12;margin:14px 0 10px;max-width:640px;position:relative;z-index:1}
+.hero h1 em{font-style:normal;color:var(--lime)}
+.hero p{margin:0;color:#cfe3d8;max-width:560px;line-height:1.55;position:relative;z-index:1}
+.hero .steps{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;position:relative;z-index:1}
+.hero .steps span{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);padding:9px 14px;border-radius:999px;font-size:.88rem;font-weight:700}
+.hero .steps b{color:var(--lime)}
+
+/* Layout */
+.grid{display:grid;grid-template-columns:400px 1fr;gap:18px;margin-top:18px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+.form-card{position:sticky;top:14px}
+@media(max-width:900px){.form-card{position:static}}
+.card h2{font-size:1.15rem;margin-bottom:4px}
+.card .sub{color:var(--muted);font-size:.9rem;margin:0 0 16px;line-height:1.5}
+fieldset{border:0;margin:0 0 6px;padding:0}
+legend{font-family:"Sora",sans-serif;font-weight:700;font-size:.92rem;padding:14px 0 10px;display:flex;align-items:center;gap:8px}
+legend .dot{width:22px;height:22px;border-radius:50%;background:var(--brand);color:var(--lime);display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800}
+label{display:block;font-size:.86rem;font-weight:700;margin:0 0 6px}
+label .hint{color:var(--muted);font-weight:500}
+.field{margin-bottom:12px}
+input,select{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--ink);font-weight:600}
+input:focus,select:focus{outline:2px solid var(--brand2);outline-offset:1px;border-color:transparent}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.money{position:relative}
+.money .cur{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:800;pointer-events:none}
+.money input{padding-left:38px}
+.subtotal{display:flex;justify-content:space-between;background:var(--panel2);border:1px dashed var(--line);border-radius:12px;padding:11px 14px;font-weight:800;font-size:.92rem;margin:4px 0 8px}
+.subtotal span:last-child{font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:14px 20px;font-weight:800;cursor:pointer;min-height:52px}
+.btn-primary{background:var(--lime);color:var(--lime-ink);width:100%;font-size:1.02rem;margin-top:10px}
+.btn-primary:hover{filter:brightness(1.05)}
+.btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);flex:1}
+.btn-ghost:hover{border-color:var(--brand2)}
+.sample-note{font-size:.82rem;color:var(--muted);text-align:center;margin:12px 0 0;line-height:1.5}
+.sample-note button{background:none;border:0;color:var(--brand2);font-weight:800;cursor:pointer;padding:6px 4px;min-height:36px;text-decoration:underline}
+
+/* Results */
+.results{display:flex;flex-direction:column;gap:18px;min-width:0}
+.plan-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start}
+.plan-head h2{font-size:1.45rem;line-height:1.2}
+.plan-head h2 .biz{color:var(--brand2)}
+.plan-head .meta{color:var(--muted);font-size:.9rem;margin-top:5px}
+.score{text-align:center;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:12px 20px;min-width:118px}
+.score .num{font-family:"Sora",sans-serif;font-size:2rem;font-weight:800;line-height:1}
+.score .lbl{font-size:.74rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:5px}
+.verdict{border-radius:14px;padding:15px 17px;line-height:1.55;font-weight:600;margin-top:16px}
+.verdict.good{background:var(--green-bg)}
+.verdict.warn{background:var(--amber-bg)}
+.verdict.bad{background:var(--red-bg)}
+.verdict b{font-family:"Sora",sans-serif}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi .k-lbl{font-size:.76rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.kpi .k-val{font-family:"Sora",sans-serif;font-size:1.45rem;font-weight:800;margin:6px 0 3px;font-variant-numeric:tabular-nums;word-break:break-word}
+.kpi .k-note{font-size:.82rem;color:var(--muted);line-height:1.45}
+.kpi.hero-kpi{background:var(--brand);color:#fff;border-color:var(--brand)}
+.kpi.hero-kpi .k-lbl{color:var(--lime)}
+.kpi.hero-kpi .k-note{color:#cfe3d8}
+.kpi .neg{color:var(--red)}
+
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th{text-align:left;font-size:.76rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:10px 8px;border-bottom:2px solid var(--line)}
+td{padding:11px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:middle}
+td.r,th.r{text-align:right}
+tr.total td{font-weight:800;border-bottom:0;background:var(--panel2)}
+tr.total td:first-child{border-radius:10px 0 0 10px}
+tr.total td:last-child{border-radius:0 10px 10px 0}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.76rem;font-weight:800}
+.pill.ok{background:var(--green-bg)}
+.pill.watch{background:var(--amber-bg);color:var(--amber)}
+.pill.high{background:var(--red-bg);color:var(--red)}
+.bar{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;min-width:56px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--brand2);transition:width .4s ease}
+@media(max-width:560px){.hide-sm{display:none} td,th{padding:10px 5px} table{font-size:.88rem}}
+
+.split{display:grid;grid-template-columns:190px 1fr;gap:20px;align-items:center}
+@media(max-width:560px){.split{grid-template-columns:1fr;justify-items:center}}
+.donut-wrap{position:relative;width:180px;height:180px}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.donut-center .dc-val{font-family:"Sora",sans-serif;font-weight:800;font-size:1.25rem}
+.donut-center .dc-lbl{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.legend{list-style:none;margin:0;padding:0;width:100%}
+.legend li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-weight:600}
+.legend li:last-child{border-bottom:0}
+.legend .sw{width:14px;height:14px;border-radius:4px;flex:none}
+.legend .amt{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:800}
+.legend .pct{color:var(--muted);font-size:.85rem;min-width:48px;text-align:right}
+
+.save-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+@media(max-width:560px){.save-grid{grid-template-columns:1fr}}
+.save-box{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
+.save-box .s-val{font-family:"Sora",sans-serif;font-size:1.35rem;font-weight:800;font-variant-numeric:tabular-nums}
+.save-box .s-lbl{font-size:.8rem;color:var(--muted);font-weight:700;margin-top:4px;line-height:1.45}
+.progress{height:14px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--brand2),var(--lime));transition:width .4s ease}
+.progress-note{font-size:.88rem;color:var(--muted);margin:9px 0 0;line-height:1.55}
+
+.week{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:700px){.week{grid-template-columns:1fr 1fr}}
+.week .day{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.week .day .w-lbl{font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.week .day .w-val{font-family:"Sora",sans-serif;font-weight:800;font-size:1.15rem;margin-top:5px;font-variant-numeric:tabular-nums}
+
+.tips{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px}
+.tips li{display:flex;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;line-height:1.55}
+.tips .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--brand);color:var(--lime);font-weight:800;font-size:.82rem;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.tips b{font-family:"Sora",sans-serif}
+
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.toast{display:none;background:var(--brand);color:#fff;border-radius:12px;padding:13px 16px;font-weight:700;text-align:center}
+.toast.show{display:block}
+footer{text-align:center;color:var(--muted);font-size:.84rem;margin-top:26px;line-height:1.6}
+/* Tracker */
+.tracker{margin-top:18px}
+.tracker-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start}
+.tracker-tools{display:flex;flex-wrap:wrap;gap:9px}
+.btn-dark{background:var(--brand);color:#fff}
+.btn-dark:hover{background:var(--brand2)}
+.btn-pdf{background:#8f1d17;color:#fff}
+.btn-pdf:hover{filter:brightness(1.12)}
+.btn-excel{background:var(--brand2);color:#fff}
+.btn-excel:hover{filter:brightness(1.1)}
+.track-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+@media(max-width:800px){.track-stats{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.track-stats{grid-template-columns:1fr}}
+.entry-form{display:grid;grid-template-columns:158px 142px 1fr 1.35fr 152px auto;gap:10px;align-items:end;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:16px}
+.entry-form .field{margin:0}
+.entry-form .form-actions{display:flex;gap:8px}
+.entry-form .form-actions .btn{white-space:nowrap}
+@media(max-width:1050px){.entry-form{grid-template-columns:1fr 1fr 1fr}.entry-form .wide{grid-column:span 2}}
+@media(max-width:600px){.entry-form{grid-template-columns:1.25fr .95fr}.entry-form .wide{grid-column:span 2}.entry-form .field:nth-child(3),.entry-form .field:nth-child(5){grid-column:span 2}.entry-form .form-actions{grid-column:span 2}.entry-form .form-actions .btn{flex:1}}
+.filters{display:grid;grid-template-columns:190px 170px 1fr auto auto;gap:10px;align-items:end;margin:16px 0 6px}
+.filters .field{margin:0}
+@media(max-width:850px){.filters{grid-template-columns:1fr 1fr}.filters .search-field{grid-column:span 2}}
+@media(max-width:460px){.filters{grid-template-columns:1fr}.filters .search-field{grid-column:auto}}
+.budget-compare{margin:14px 0 4px}
+.entries{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:9px}
+.entry{display:grid;grid-template-columns:112px 1fr auto auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:13px 15px;background:var(--panel)}
+.entry .e-date{color:var(--muted);font-weight:700;font-size:.88rem;font-variant-numeric:tabular-nums}
+.entry .e-main{min-width:0}
+.entry .e-desc{font-weight:800;overflow-wrap:anywhere}
+.entry .e-cat{color:var(--muted);font-size:.86rem;margin-top:2px}
+.entry .e-amt{font-family:"Sora",sans-serif;font-weight:800;font-size:1.05rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.entry .e-amt.in{color:var(--brand2)}
+.entry .e-amt.out{color:var(--red)}
+.entry .e-btns{display:flex;gap:7px}
+.small-btn{min-height:40px;padding:8px 13px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-weight:800;cursor:pointer}
+.small-btn:hover{border-color:var(--brand2)}
+.small-btn.danger:hover{border-color:var(--red);color:var(--red)}
+.pill.income{background:var(--green-bg)}
+.pill.expense{background:var(--red-bg);color:var(--red)}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:26px 18px;text-align:center;color:var(--muted);line-height:1.55}
+.tracker .toast{margin-top:14px}
+@media(max-width:640px){
+  .entry{grid-template-columns:1fr auto;gap:8px 12px}
+  .entry .e-date{order:3}
+  .entry .e-btns{order:4;justify-content:flex-end}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto}}
+@media print{.form-card,.actions,.hero .steps{display:none} .grid{grid-template-columns:1fr} body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="tag">For small businesses</span>
+    <h1>Your money, planned in <em>simple words.</em></h1>
+    <p>Tell us about your business. We make your monthly budget, your savings plan, and a safe weekly spending limit. Then track every entry, edit it any time, and download your data.</p>
+    <div class="steps">
+      <span><b>1</b>&nbsp; Fill the form</span>
+      <span><b>2</b>&nbsp; Track income &amp; expenses</span>
+      <span><b>3</b>&nbsp; Download Excel or PDF</span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- FORM -->
+    <form class="card form-card" id="form" autocomplete="off">
+      <h2>About your business</h2>
+      <p class="sub">Use your normal month. Rough numbers are fine — you can change them any time and the plan updates at once.</p>
+
+      <div class="field">
+        <label for="bizName">Business name</label>
+        <input id="bizName" type="text" value="Bloom Bakery" maxlength="40" placeholder="e.g. Bloom Bakery">
+      </div>
+      <div class="two">
+        <div class="field">
+          <label for="bizType">Business type</label>
+          <select id="bizType">
+            <option>Bakery / Cafe</option>
+            <option>Restaurant / Food</option>
+            <option>Online Store</option>
+            <option>Retail Shop</option>
+            <option>Salon / Beauty</option>
+            <option>Services / Agency</option>
+            <option>Freelancer</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="currency">Currency</label>
+          <select id="currency">
+            <option value="$">USD $</option>
+            <option value="£">GBP £</option>
+            <option value="€">EUR €</option>
+            <option value="Rs ">PKR Rs</option>
+            <option value="₹">INR ₹</option>
+            <option value="AED ">AED</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="income">Monthly income <span class="hint">— money coming in</span></label>
+        <div class="money"><span class="cur" data-cur>$</span><input id="income" type="number" min="0" step="any" inputmode="decimal" value="8500"></div>
+      </div>
+
+      <fieldset>
+        <legend><span class="dot">A</span> Fixed expenses <span style="color:var(--muted);font-weight:500;font-size:.82rem">— same every month</span></legend>
+        <div class="two">
+          <div class="field"><label for="rent">Rent</label><div class="money"><span class="cur" data-cur>$</span><input class="fixed" id="rent" data-label="Rent" type="number" min="0" step="any" inputmode="decimal" value="1200"></div></div>
+          <div class="field"><label for="salaries">Staff pay</label><div class="money"><span class="cur" data-cur>$</span><input class="fixed" id="salaries" data-label="Staff pay" type="number" min="0" step="any" inputmode="decimal" value="2200"></div></div>
+          <div class="field"><label for="utilities">Bills &amp; utilities</label><div class="money"><span class="cur" data-cur>$</span><input class="fixed" id="utilities" data-label="Bills & utilities" type="number" min="0" step="any" inputmode="decimal" value="380"></div></div>
+          <div class="field"><label for="subs">Tools &amp; subscriptions</label><div class="money"><span class="cur" data-cur>$</span><input class="fixed" id="subs" data-label="Tools & subscriptions" type="number" min="0" step="any" inputmode="decimal" value="120"></div></div>
+        </div>
+        <div class="field"><label for="loan">Loan / EMI payment</label><div class="money"><span class="cur" data-cur>$</span><input class="fixed" id="loan" data-label="Loan / EMI" type="number" min="0" step="any" inputmode="decimal" value="0"></div></div>
+        <div class="subtotal"><span>Total fixed</span><span id="fixedTotal">$3,900</span></div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="dot">B</span> Variable expenses <span style="color:var(--muted);font-weight:500;font-size:.82rem">— changes every month</span></legend>
+        <div class="two">
+          <div class="field"><label for="stock">Stock / materials</label><div class="money"><span class="cur" data-cur>$</span><input class="variable" id="stock" data-label="Stock / materials" type="number" min="0" step="any" inputmode="decimal" value="1900"></div></div>
+          <div class="field"><label for="ads">Ads &amp; marketing</label><div class="money"><span class="cur" data-cur>$</span><input class="variable" id="ads" data-label="Ads & marketing" type="number" min="0" step="any" inputmode="decimal" value="450"></div></div>
+          <div class="field"><label for="delivery">Delivery &amp; travel</label><div class="money"><span class="cur" data-cur>$</span><input class="variable" id="delivery" data-label="Delivery & travel" type="number" min="0" step="any" inputmode="decimal" value="260"></div></div>
+          <div class="field"><label for="other">Other costs</label><div class="money"><span class="cur" data-cur>$</span><input class="variable" id="other" data-label="Other costs" type="number" min="0" step="any" inputmode="decimal" value="240"></div></div>
+        </div>
+        <div class="subtotal"><span>Total variable</span><span id="varTotal">$2,850</span></div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="dot">C</span> Your savings goal</legend>
+        <div class="field"><label for="goalName">What are you saving for?</label>
+          <input id="goalName" type="text" value="New oven" maxlength="40" placeholder="e.g. New machine, second shop">
+        </div>
+        <div class="two">
+          <div class="field"><label for="goalAmt">Goal amount</label><div class="money"><span class="cur" data-cur>$</span><input id="goalAmt" type="number" min="0" step="any" inputmode="decimal" value="6000"></div></div>
+          <div class="field"><label for="goalMonths">In how many months?</label><input id="goalMonths" type="number" min="1" max="120" step="1" inputmode="numeric" value="8"></div>
+        </div>
+      </fieldset>
+
+      <button type="submit" class="btn btn-primary">Make my budget plan ↓</button>
+      <p class="sample-note">Showing a sample plan for Bloom Bakery.<br>Put your own numbers above, or
+        <button type="button" id="clearBtn">start with empty boxes</button></p>
+    </form>
+
+    <!-- RESULTS -->
+    <div class="results" id="results">
+      <section class="card">
+        <div class="plan-head">
+          <div>
+            <h2>Budget plan for <span class="biz" id="planBiz">Bloom Bakery</span></h2>
+            <div class="meta" id="planMeta">Bakery / Cafe · Monthly plan</div>
+          </div>
+          <div class="score"><div class="num" id="scoreNum">–</div><div class="lbl">Money health / 100</div></div>
+        </div>
+        <div class="verdict good" id="verdict"></div>
+      </section>
+
+      <section class="kpis" aria-label="Key numbers">
+        <div class="kpi"><div class="k-lbl">Money in</div><div class="k-val" id="kIncome">–</div><div class="k-note">Every month</div></div>
+        <div class="kpi"><div class="k-lbl">Money out</div><div class="k-val" id="kOut">–</div><div class="k-note" id="kOutNote">–</div></div>
+        <div class="kpi"><div class="k-lbl">Money left</div><div class="k-val" id="kLeft">–</div><div class="k-note" id="kLeftNote">–</div></div>
+        <div class="kpi hero-kpi"><div class="k-lbl">Weekly spending limit</div><div class="k-val" id="kWeekly">–</div><div class="k-note">For stock, ads &amp; daily costs</div></div>
+      </section>
+
+      <section class="card">
+        <h2>Where your money goes</h2>
+        <p class="sub">Every expense, and how much of your income it takes.</p>
+        <div class="split">
+          <div class="donut-wrap">
+            <svg id="donut" width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Expense chart"></svg>
+            <div class="donut-center"><div class="dc-val" id="dcVal">–</div><div class="dc-lbl">spent of income</div></div>
+          </div>
+          <ul class="legend" id="legend"></ul>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Monthly budget breakdown</h2>
+        <p class="sub">“Healthy” means the cost is in a safe range for a small business.</p>
+        <table>
+          <thead><tr><th>Category</th><th class="r">Per month</th><th class="r hide-sm">% of income</th><th class="hide-sm" style="width:22%"></th><th class="r">Status</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2 id="saveTitle">Savings plan</h2>
+        <p class="sub" id="saveSub"></p>
+        <div class="save-grid">
+          <div class="save-box"><div class="s-val" id="saveMonth">–</div><div class="s-lbl">Save every month</div></div>
+          <div class="save-box"><div class="s-val" id="saveWeek">–</div><div class="s-lbl">Save every week</div></div>
+          <div class="save-box"><div class="s-val" id="saveDay">–</div><div class="s-lbl">Save every day</div></div>
+        </div>
+        <div class="progress" aria-hidden="true"><i id="saveBar" style="width:0%"></i></div>
+        <p class="progress-note" id="saveNote"></p>
+      </section>
+
+      <section class="card">
+        <h2>Your weekly spending limit</h2>
+        <p class="sub">Fixed costs and savings are taken out first. What is left is safe to spend on stock, ads and daily costs.</p>
+        <div class="week">
+          <div class="day"><div class="w-lbl">Per week</div><div class="w-val" id="wWeek">–</div></div>
+          <div class="day"><div class="w-lbl">Per day</div><div class="w-val" id="wDay">–</div></div>
+          <div class="day"><div class="w-lbl">You spend now</div><div class="w-val" id="wNow">–</div></div>
+          <div class="day"><div class="w-lbl">Difference</div><div class="w-val" id="wDiff">–</div></div>
+        </div>
+        <p class="progress-note" id="weekNote"></p>
+      </section>
+
+      <section class="card">
+        <h2 id="tipsTitle">Simple tips for you</h2>
+        <p class="sub">Made from your numbers. Start with tip 1 this week.</p>
+        <ol class="tips" id="tips"></ol>
+      </section>
+
+      <div class="actions">
+        <button type="button" class="btn btn-excel" id="xlsxBtn" style="flex:1">Download Excel (.xlsx)</button>
+        <button type="button" class="btn btn-pdf" id="pdfBtn" style="flex:1">Download PDF</button>
+        <button type="button" class="btn btn-ghost" id="copyBtn">Copy my plan</button>
+        <button type="button" class="btn btn-ghost" id="downloadBtn">Download (.txt)</button>
+      </div>
+      <div class="toast" id="toast" role="status"></div>
+    </div>
+  </div>
+
+  <!-- TRACKER -->
+  <section class="card tracker" id="tracker">
+    <div class="tracker-head">
+      <div>
+        <h2 style="font-size:1.45rem">Track your money</h2>
+        <p class="sub" style="margin-bottom:0">Add every income and expense. Edit or delete any entry. Download the Excel file to keep your data, and import it later to continue where you left off.</p>
+      </div>
+      <div class="tracker-tools">
+        <button type="button" class="btn btn-ghost" id="importBtn" style="flex:none">Import data</button>
+        <input type="file" id="importFile" accept=".xlsx,.xls,.csv,.json" hidden>
+        <button type="button" class="btn btn-excel" id="xlsxBtn2">Excel (.xlsx)</button>
+        <button type="button" class="btn btn-pdf" id="pdfBtn2">PDF report</button>
+      </div>
+    </div>
+
+    <div class="track-stats">
+      <div class="kpi"><div class="k-lbl">Tracked income</div><div class="k-val" id="tIncome">–</div><div class="k-note" id="tIncomeNote">This month</div></div>
+      <div class="kpi"><div class="k-lbl">Tracked expenses</div><div class="k-val" id="tExpense">–</div><div class="k-note" id="tExpenseNote">This month</div></div>
+      <div class="kpi"><div class="k-lbl">Balance</div><div class="k-val" id="tBalance">–</div><div class="k-note">Income minus expenses</div></div>
+      <div class="kpi hero-kpi"><div class="k-lbl">Budget used</div><div class="k-val" id="tBudgetUsed">–</div><div class="k-note" id="tBudgetNote">Of your monthly plan</div></div>
+    </div>
+    <div class="budget-compare">
+      <div class="progress" aria-hidden="true"><i id="budgetBar" style="width:0%"></i></div>
+      <p class="progress-note" id="budgetNote"></p>
+    </div>
+
+    <form class="entry-form" id="entryForm" autocomplete="off">
+      <div class="field">
+        <label for="eDate">Date</label>
+        <input id="eDate" type="date" required>
+      </div>
+      <div class="field">
+        <label for="eType">Type</label>
+        <select id="eType">
+          <option value="income">Income</option>
+          <option value="expense" selected>Expense</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="eCategory">Category <span class="hint">— or type your own</span></label>
+        <input id="eCategory" type="text" list="catList" maxlength="40" value="Stock / materials" required>
+        <datalist id="catList"></datalist>
+      </div>
+      <div class="field wide">
+        <label for="eDesc">Description</label>
+        <input id="eDesc" type="text" maxlength="80" placeholder="e.g. Flour and sugar from supplier">
+      </div>
+      <div class="field">
+        <label for="eAmount">Amount</label>
+        <div class="money"><span class="cur" data-cur>$</span><input id="eAmount" type="number" min="0.01" step="any" inputmode="decimal" placeholder="0" required></div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-dark" id="entrySubmit">+ Add entry</button>
+        <button type="button" class="btn btn-ghost" id="entryCancel" style="display:none;flex:none">Cancel</button>
+      </div>
+    </form>
+
+    <div class="filters">
+      <div class="field">
+        <label for="fMonth">Month <span class="hint">— clear for all</span></label>
+        <input id="fMonth" type="month">
+      </div>
+      <div class="field">
+        <label for="fType">Show</label>
+        <select id="fType">
+          <option value="all">All entries</option>
+          <option value="income">Income only</option>
+          <option value="expense">Expenses only</option>
+        </select>
+      </div>
+      <div class="field search-field">
+        <label for="fSearch">Search</label>
+        <input id="fSearch" type="search" placeholder="Search description or category">
+      </div>
+      <button type="button" class="btn btn-ghost" id="sampleBtn" style="flex:none">Restore sample</button>
+      <button type="button" class="btn btn-ghost" id="clearAllBtn" style="flex:none">Clear all</button>
+    </div>
+
+    <p class="progress-note" id="entryCount" role="status"></p>
+    <ul class="entries" id="entries"></ul>
+    <div class="toast" id="toast2" role="status"></div>
+  </section>
+
+  <footer>Your numbers stay on this page — nothing is sent anywhere. Download the Excel file before closing the tab to keep your entries.<br>Check your plan again at the start of every month.</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var COLORS = ["#14634a","#c8e64a","#e8a13a","#4a90c2","#9b6bc2","#d96b6b","#3aa79b","#8a8f6a","#c26ba8"];
+  var TYPE_TIPS = {
+    "Bakery / Cafe": ["Food cost check","Weigh your top 5 ingredients every week. Waste you can see is waste you can stop."],
+    "Restaurant / Food": ["Food cost check","Keep food cost near 30% of sales. Check your 5 best-selling dishes first."],
+    "Online Store": ["Watch delivery costs","Delivery and returns can eat your profit. Check the cost per order every week."],
+    "Retail Shop": ["Slow stock check","Every month, list items that did not sell in 60 days. Discount them and free your cash."],
+    "Salon / Beauty": ["Fill quiet hours","Offer a small discount on slow days instead of cutting prices on busy days."],
+    "Services / Agency": ["Pay yourself first","Move your own pay to a personal account on day 1, like any other fixed cost."],
+    "Freelancer": ["Plan for slow months","Keep 2 months of costs saved. Freelance income goes up and down."],
+    "Other": ["One cost per week","Pick one expense every week and ask: can this be 10% cheaper?"]
+  };
+  // healthy max % of income per category id
+  var LIMITS = { rent:15, salaries:35, utilities:8, subs:5, loan:10, stock:35, ads:15, delivery:10, other:8 };
+
+  function num(id){ var v = parseFloat($(id).value); return isFinite(v) && v > 0 ? v : 0; }
+  function cur(){ return $("currency").value; }
+  function fmt(v){
+    var neg = v < 0; v = Math.abs(Math.round(v));
+    return (neg ? "-" : "") + cur() + v.toLocaleString("en-US");
+  }
+  function pct(part, whole){ return whole > 0 ? part / whole * 100 : 0; }
+  function esc(s){ return s.replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+  function gather(cls){
+    return Array.prototype.map.call(document.querySelectorAll("." + cls), function(el){
+      return { id: el.id, label: el.getAttribute("data-label"), amount: parseFloat(el.value) > 0 ? parseFloat(el.value) : 0 };
+    });
+  }
+
+  var planText = "";
+  var lastPlan = null;
+  var transactions = [];
+  var editingId = null;
+  var nextId = 1;
+
+  function render(){
+    var biz = $("bizName").value.trim() || "Your Business";
+    var type = $("bizType").value;
+    var income = num("income");
+    var fixed = gather("fixed"), variable = gather("variable");
+    var fixedTotal = fixed.reduce(function(s,x){return s+x.amount;},0);
+    var varTotal = variable.reduce(function(s,x){return s+x.amount;},0);
+    var totalOut = fixedTotal + varTotal;
+    var left = income - totalOut;
+    var goalAmt = num("goalAmt");
+    var goalMonths = Math.max(1, Math.round(num("goalMonths")) || 1);
+    var goalName = $("goalName").value.trim() || "your goal";
+    var saveNeeded = goalAmt > 0 ? goalAmt / goalMonths : 0;
+    var canSave = Math.max(0, left);
+    var weeklyLimit = Math.max(0, (income - fixedTotal - saveNeeded) / 4.33);
+    var weeklyNow = varTotal / 4.33;
+    var spendPct = pct(totalOut, income);
+    var saveRate = pct(left, income);
+
+    document.querySelectorAll("[data-cur]").forEach(function(el){ el.textContent = cur().trim(); });
+    $("fixedTotal").textContent = fmt(fixedTotal);
+    $("varTotal").textContent = fmt(varTotal);
+    $("planBiz").textContent = biz;
+    $("planMeta").textContent = type + " · Monthly plan";
+    $("tipsTitle").textContent = "Simple tips for " + biz;
+
+    // health score
+    var score;
+    if (income <= 0) score = 0;
+    else {
+      score = 100;
+      if (left < 0) score -= 55;
+      else if (saveRate < 5) score -= 30;
+      else if (saveRate < 10) score -= 18;
+      else if (saveRate < 20) score -= 8;
+      if (pct(fixedTotal, income) > 60) score -= 15;
+      else if (pct(fixedTotal, income) > 50) score -= 8;
+      if (goalAmt > 0 && canSave < saveNeeded) score -= 12;
+      score = Math.max(2, Math.min(100, Math.round(score)));
+    }
+    $("scoreNum").textContent = income > 0 ? score : "–";
+    $("scoreNum").style.color = score >= 75 ? "var(--brand2)" : score >= 50 ? "var(--amber)" : "var(--red)";
+
+    // verdict
+    var v = $("verdict");
+    if (income <= 0){
+      v.className = "verdict warn";
+      v.innerHTML = "<b>Start here:</b> add your monthly income and costs on the left. Your full plan will appear here.";
+    } else if (left < 0){
+      v.className = "verdict bad";
+      v.innerHTML = "<b>Careful, " + esc(biz) + ".</b> You spend " + fmt(-left) + " more than you earn every month. Cut costs or raise income by at least " + fmt(-left) + " to stop losing money.";
+    } else if (goalAmt > 0 && canSave < saveNeeded){
+      v.className = "verdict warn";
+      v.innerHTML = "<b>Almost there, " + esc(biz) + ".</b> You keep " + fmt(left) + " a month, but “" + esc(goalName) + "” needs " + fmt(saveNeeded) + " a month. Find " + fmt(saveNeeded - canSave) + " more, or take a little longer.";
+    } else if (saveRate >= 20){
+      v.className = "verdict good";
+      v.innerHTML = "<b>Great work, " + esc(biz) + "!</b> You keep " + Math.round(saveRate) + "% of your income (" + fmt(left) + " a month). That is a strong, healthy business.";
+    } else {
+      v.className = "verdict good";
+      v.innerHTML = "<b>Good start, " + esc(biz) + ".</b> You keep " + fmt(left) + " a month (" + Math.round(saveRate) + "% of income). Small cuts below can make it even better.";
+    }
+
+    // KPIs
+    $("kIncome").textContent = fmt(income);
+    $("kOut").textContent = fmt(totalOut);
+    $("kOutNote").textContent = income > 0 ? Math.round(spendPct) + "% of your income" : "Add your income";
+    var kl = $("kLeft");
+    kl.textContent = fmt(left);
+    kl.className = "k-val" + (left < 0 ? " neg" : "");
+    $("kLeftNote").textContent = left < 0 ? "You are losing money" : income > 0 ? Math.round(saveRate) + "% kept — good" : "—";
+    $("kWeekly").textContent = fmt(weeklyLimit);
+
+    // donut + legend (top categories + savings slice)
+    var cats = fixed.concat(variable).filter(function(x){ return x.amount > 0; })
+      .sort(function(a,b){ return b.amount - a.amount; });
+    var slices = cats.slice();
+    if (left > 0) slices.push({ label: "Money left / savings", amount: left, savings: true });
+    var sliceTotal = slices.reduce(function(s,x){ return s + x.amount; }, 0);
+    var svg = "", start = -90, R = 70, C = 2 * Math.PI * R;
+    if (sliceTotal > 0){
+      slices.forEach(function(x, i){
+        var frac = x.amount / sliceTotal;
+        var color = x.savings ? "#c8e64a" : COLORS[i % COLORS.length];
+        x.color = color;
+        var dash = Math.max(0, frac * C - 2);
+        svg += '<circle cx="90" cy="90" r="' + R + '" fill="none" stroke="' + color + '" stroke-width="26" stroke-dasharray="' + dash + " " + (C - dash) + '" transform="rotate(' + start + ' 90 90)"/>';
+        start += frac * 360;
+      });
+    } else {
+      svg = '<circle cx="90" cy="90" r="' + R + '" fill="none" stroke="var(--line)" stroke-width="26"/>';
+    }
+    $("donut").innerHTML = svg;
+    $("dcVal").textContent = income > 0 ? Math.round(spendPct) + "%" : "–";
+    $("legend").innerHTML = slices.length ? slices.map(function(x){
+      return "<li><span class=\"sw\" style=\"background:" + x.color + "\"></span>" + esc(x.label) +
+        "<span class=\"amt\">" + fmt(x.amount) + "</span><span class=\"pct\">" +
+        (income > 0 ? Math.round(pct(x.amount, income)) + "%" : "–") + "</span></li>";
+    }).join("") : "<li>Add your costs to see the chart.</li>";
+
+    // table
+    function row(x, group){
+      var p = pct(x.amount, income);
+      var lim = LIMITS[x.id] || 10;
+      var status = income <= 0 ? ["watch","—"] : p <= lim ? ["ok","Healthy"] : p <= lim * 1.5 ? ["watch","Watch it"] : ["high","Too high"];
+      return "<tr><td>" + esc(x.label) + " <span style=\"color:var(--muted);font-size:.8rem\">(" + group + ")</span></td>" +
+        "<td class=\"r\">" + fmt(x.amount) + "</td>" +
+        "<td class=\"r hide-sm\">" + (income > 0 ? p.toFixed(1) + "%" : "–") + "</td>" +
+        "<td class=\"hide-sm\"><div class=\"bar\"><i style=\"width:" + Math.min(100, p) + "%" + (status[0]==="high" ? ";background:var(--red)" : status[0]==="watch" ? ";background:var(--amber)" : "") + "\"></i></div></td>" +
+        "<td class=\"r\"><span class=\"pill " + status[0] + "\">" + status[1] + "</span></td></tr>";
+    }
+    var rows = fixed.map(function(x){ return row(x,"fixed"); }).join("") +
+      "<tr class=\"total\"><td>Total fixed</td><td class=\"r\">" + fmt(fixedTotal) + "</td><td class=\"r hide-sm\">" + (income>0?pct(fixedTotal,income).toFixed(1)+"%":"–") + "</td><td class=\"hide-sm\"></td><td></td></tr>" +
+      variable.map(function(x){ return row(x,"variable"); }).join("") +
+      "<tr class=\"total\"><td>Total variable</td><td class=\"r\">" + fmt(varTotal) + "</td><td class=\"r hide-sm\">" + (income>0?pct(varTotal,income).toFixed(1)+"%":"–") + "</td><td class=\"hide-sm\"></td><td></td></tr>" +
+      "<tr class=\"total\"><td>Money left</td><td class=\"r\">" + fmt(left) + "</td><td class=\"r hide-sm\">" + (income>0?saveRate.toFixed(1)+"%":"–") + "</td><td class=\"hide-sm\"></td><td class=\"r\">" +
+        (left < 0 ? "<span class=\"pill high\">Loss</span>" : "<span class=\"pill ok\">Profit</span>") + "</td></tr>";
+    $("tbody").innerHTML = rows;
+
+    // savings plan
+    $("saveTitle").textContent = "Savings plan: " + goalName;
+    $("saveSub").textContent = goalAmt > 0
+      ? "Goal: " + fmt(goalAmt) + " in " + goalMonths + (goalMonths === 1 ? " month" : " months") + " for " + biz + "."
+      : "Add a goal amount on the left to build your savings plan.";
+    $("saveMonth").textContent = fmt(saveNeeded);
+    $("saveWeek").textContent = fmt(saveNeeded / 4.33);
+    $("saveDay").textContent = fmt(saveNeeded / 30);
+    var cover = saveNeeded > 0 ? Math.min(100, canSave / saveNeeded * 100) : 0;
+    $("saveBar").style.width = cover + "%";
+    if (goalAmt <= 0) $("saveNote").textContent = "";
+    else if (canSave >= saveNeeded){
+      var monthsReal = canSave > 0 ? Math.ceil(goalAmt / canSave) : goalMonths;
+      $("saveNote").textContent = "Your money left (" + fmt(canSave) + "/month) covers this goal. If you save all of it, you reach “" + goalName + "” in about " + monthsReal + (monthsReal===1?" month":" months") + ". Move " + fmt(saveNeeded) + " to a savings account on the day income arrives.";
+    } else {
+      var monthsAtRate = canSave > 0 ? Math.ceil(goalAmt / canSave) : 0;
+      $("saveNote").textContent = "Right now you can save " + fmt(canSave) + " a month — that is " + Math.round(cover) + "% of what the goal needs." +
+        (monthsAtRate ? " At this speed you reach “" + goalName + "” in about " + monthsAtRate + " months instead of " + goalMonths + "." : " First, stop the monthly loss, then start saving.");
+    }
+
+    // weekly limit
+    $("wWeek").textContent = fmt(weeklyLimit);
+    $("wDay").textContent = fmt(weeklyLimit / 7);
+    $("wNow").textContent = fmt(weeklyNow);
+    var diff = weeklyLimit - weeklyNow;
+    var wd = $("wDiff");
+    wd.textContent = (diff >= 0 ? "+" : "") + fmt(diff);
+    wd.style.color = diff >= 0 ? "var(--brand2)" : "var(--red)";
+    $("weekNote").textContent = income <= 0 ? "" : diff >= 0
+      ? "You are inside your limit, with " + fmt(diff) + " spare each week. Keep it that way and your savings goal stays on track."
+      : "You spend " + fmt(-diff) + " a week over the safe limit. Cut about " + fmt(-diff / 7) + " a day from stock, ads or other costs to get back on track.";
+
+    // tips
+    var tips = [];
+    if (income > 0 && left < 0) tips.push(["Stop the loss first","Cut or delay costs worth " + fmt(-left) + " this month. Start with your biggest variable cost."]);
+    var worst = cats.filter(function(x){ return income > 0 && pct(x.amount, income) > (LIMITS[x.id]||10) * 1.5; })[0];
+    if (worst) tips.push(["Fix your biggest cost","“" + worst.label + "” takes " + Math.round(pct(worst.amount,income)) + "% of income (" + fmt(worst.amount) + "). A 10% cut saves " + fmt(worst.amount*0.1) + " every month."]);
+    if (income > 0 && pct(num("ads"), income) < 3 && type !== "Freelancer")
+      tips.push(["Grow with small ads","You spend very little on marketing. Try " + fmt(income*0.05) + " a month (5% of income) on ads for your best product, and track every sale."]);
+    if (income > 0 && pct(fixedTotal, income) > 55)
+      tips.push(["Fixed costs are heavy","Fixed costs take " + Math.round(pct(fixedTotal,income)) + "% of income. Renegotiate rent or subscriptions before adding any new fixed cost."]);
+    if (goalAmt > 0 && canSave >= saveNeeded)
+      tips.push(["Save on day 1","Move " + fmt(saveNeeded) + " to savings the day money comes in — before you spend anything. What you don't see, you don't spend."]);
+    if (goalAmt > 0 && canSave < saveNeeded && left >= 0)
+      tips.push(["Close the savings gap","You need " + fmt(saveNeeded - canSave) + " more a month for “" + goalName + "”. One small price rise or one cut cost can cover it."]);
+    var tt = TYPE_TIPS[type]; if (tt) tips.push(tt);
+    tips.push(["Weekly money check","Every Monday, compare last week's spending with your " + fmt(weeklyLimit) + " limit. Ten minutes a week keeps the whole month safe."]);
+    tips.push(["Build a safety fund","After “" + goalName + "”, save until you hold 2 months of costs (" + fmt(totalOut*2) + "). Slow months then stop being scary."]);
+    $("tips").innerHTML = tips.slice(0,5).map(function(t,i){
+      return "<li><span class=\"n\">" + (i+1) + "</span><span><b>" + esc(t[0]) + ".</b> " + esc(t[1]) + "</span></li>";
+    }).join("");
+
+    // plain-text plan for copy/download
+    var lines = [
+      "BUDGET PLAN FOR " + biz.toUpperCase(),
+      type + " · Monthly plan",
+      "",
+      "Money in:        " + fmt(income),
+      "Money out:       " + fmt(totalOut) + " (" + Math.round(spendPct) + "% of income)",
+      "Money left:      " + fmt(left),
+      "Weekly limit:    " + fmt(weeklyLimit) + "  (per day: " + fmt(weeklyLimit/7) + ")",
+      "",
+      "FIXED EXPENSES"
+    ];
+    fixed.forEach(function(x){ lines.push("  " + x.label + ": " + fmt(x.amount)); });
+    lines.push("  Total fixed: " + fmt(fixedTotal), "", "VARIABLE EXPENSES");
+    variable.forEach(function(x){ lines.push("  " + x.label + ": " + fmt(x.amount)); });
+    lines.push("  Total variable: " + fmt(varTotal), "",
+      "SAVINGS GOAL: " + goalName,
+      "  Goal: " + fmt(goalAmt) + " in " + goalMonths + " months",
+      "  Save " + fmt(saveNeeded) + "/month · " + fmt(saveNeeded/4.33) + "/week · " + fmt(saveNeeded/30) + "/day",
+      "", "TIPS");
+    tips.slice(0,5).forEach(function(t,i){ lines.push("  " + (i+1) + ". " + t[0] + " — " + t[1]); });
+    if (transactions.length){
+      var ts = trackedSummary();
+      lines.push("", "TRACKED ENTRIES (" + ts.label + ")",
+        "  Income tracked: " + fmt(ts.income),
+        "  Expenses tracked: " + fmt(ts.expense),
+        "  Balance: " + fmt(ts.income - ts.expense),
+        "  Entries: " + ts.count);
+    }
+    planText = lines.join("\n");
+    lastPlan = {
+      biz: biz, type: type, income: income, fixed: fixed, variable: variable,
+      fixedTotal: fixedTotal, varTotal: varTotal, totalOut: totalOut, left: left,
+      goalName: goalName, goalAmt: goalAmt, goalMonths: goalMonths,
+      saveNeeded: saveNeeded, weeklyLimit: weeklyLimit, score: score,
+      tips: tips.slice(0,5)
+    };
+    updateTrackerSummary();
+  }
+
+  document.querySelectorAll("#form input, #form select").forEach(function(el){
+    el.addEventListener("input", render);
+    el.addEventListener("change", render);
+  });
+  $("form").addEventListener("submit", function(e){
+    e.preventDefault(); render();
+    $("results").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("clearBtn").addEventListener("click", function(){
+    document.querySelectorAll("#form input").forEach(function(el){ el.value = ""; });
+    $("goalMonths").value = 6;
+    render(); $("bizName").focus();
+  });
+
+  function toast(msg){
+    ["toast","toast2"].forEach(function(id){
+      var t = $(id); if (!t) return;
+      t.textContent = msg; t.className = "toast show";
+    });
+    setTimeout(function(){
+      ["toast","toast2"].forEach(function(id){
+        var t = $(id); if (t) t.className = "toast";
+      });
+    }, 3600);
+  }
+  $("copyBtn").addEventListener("click", function(){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(planText).then(
+        function(){ toast("Plan copied. Paste it anywhere you like."); },
+        function(){ toast("Copy did not work here — use Download instead."); });
+    } else toast("Copy did not work here — use Download instead.");
+  });
+  $("downloadBtn").addEventListener("click", function(){
+    var biz = ($("bizName").value.trim() || "my-business").toLowerCase().replace(/[^a-z0-9]+/g,"-");
+    var blob = new Blob([planText], { type: "text/plain" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = biz + "-budget-plan.txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    toast("Your plan is downloading.");
+  });
+
+  /* ---------- Tracker ---------- */
+  var INCOME_CATS = ["Sales","Services","Online orders","Other income"];
+  var EXPENSE_CATS = ["Rent","Staff pay","Bills & utilities","Tools & subscriptions","Loan / EMI","Stock / materials","Ads & marketing","Delivery & travel","Other costs","Savings"];
+  var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function isoDate(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+  function prettyDate(iso){
+    var p = String(iso).split("-");
+    if (p.length !== 3) return iso;
+    return Number(p[2]) + " " + MONTHS[Number(p[1])-1] + " " + p[0];
+  }
+  function monthLabel(ym){
+    if (!ym) return "all time";
+    var p = ym.split("-");
+    var full = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    return full[Number(p[1])-1] + " " + p[0];
+  }
+  function fileSlug(){
+    return (($("bizName").value.trim() || "my-business").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "my-business");
+  }
+  function sampleEntries(){
+    var now = new Date();
+    function d(day){ return isoDate(new Date(now.getFullYear(), now.getMonth(), Math.min(day, now.getDate()))); }
+    var rows = [
+      [d(1),"expense","Rent","Shop rent",1200],
+      [d(2),"income","Sales","Counter sales",3200],
+      [d(3),"expense","Stock / materials","Flour, sugar and butter",860],
+      [d(5),"income","Online orders","Online cake orders",1450],
+      [d(6),"expense","Ads & marketing","Instagram ads",180],
+      [d(8),"expense","Delivery & travel","Delivery fuel",140],
+      [d(10),"expense","Bills & utilities","Electricity bill",210],
+      [d(12),"income","Sales","Weekend sales",1980],
+      [d(14),"expense","Staff pay","Staff pay — first half",1100],
+      [d(16),"expense","Stock / materials","Eggs, milk and chocolate",640],
+      [d(18),"expense","Other costs","Boxes and packaging",120]
+    ];
+    return rows.map(function(r){
+      return { id: nextId++, date: r[0], type: r[1], category: r[2], description: r[3], amount: r[4] };
+    });
+  }
+  function monthEntries(){
+    var m = $("fMonth").value;
+    return transactions.filter(function(t){ return !m || t.date.slice(0,7) === m; });
+  }
+  function trackedSummary(){
+    var list = monthEntries();
+    var inc = 0, exp = 0;
+    list.forEach(function(t){ if (t.type === "income") inc += t.amount; else exp += t.amount; });
+    return { income: inc, expense: exp, count: list.length, label: monthLabel($("fMonth").value) };
+  }
+  function filteredEntries(){
+    var type = $("fType").value;
+    var q = $("fSearch").value.trim().toLowerCase();
+    return monthEntries().filter(function(t){
+      if (type !== "all" && t.type !== type) return false;
+      if (q && (t.description + " " + t.category).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    }).sort(function(a,b){ return b.date.localeCompare(a.date) || b.id - a.id; });
+  }
+  function updateTrackerSummary(){
+    if (!$("tIncome")) return;
+    var s = trackedSummary();
+    var planned = lastPlan ? lastPlan.totalOut : 0;
+    $("tIncome").textContent = fmt(s.income);
+    $("tExpense").textContent = fmt(s.expense);
+    var bal = $("tBalance");
+    bal.textContent = fmt(s.income - s.expense);
+    bal.className = "k-val" + (s.income - s.expense < 0 ? " neg" : "");
+    $("tIncomeNote").textContent = s.label;
+    $("tExpenseNote").textContent = s.label;
+    var used = planned > 0 ? s.expense / planned * 100 : 0;
+    $("tBudgetUsed").textContent = planned > 0 ? Math.round(used) + "%" : "–";
+    $("tBudgetNote").textContent = planned > 0 ? "of " + fmt(planned) + " planned" : "Add your budget above";
+    var bar = $("budgetBar");
+    bar.style.width = Math.min(100, used) + "%";
+    bar.style.background = used > 100 ? "var(--red)" : used > 85 ? "var(--amber)" : "";
+    $("budgetNote").textContent = planned <= 0 ? "" :
+      s.expense <= planned
+        ? "You have " + fmt(planned - s.expense) + " of your monthly expense budget left for " + s.label + "."
+        : "You are " + fmt(s.expense - planned) + " over your monthly expense budget for " + s.label + ". Check the biggest entries below.";
+    renderEntries();
+  }
+  function renderEntries(){
+    var list = filteredEntries();
+    $("entryCount").textContent = "Showing " + list.length + " of " + transactions.length +
+      (transactions.length === 1 ? " entry" : " entries") + " · " + monthLabel($("fMonth").value) + ".";
+    if (!list.length){
+      $("entries").innerHTML = "<li class=\"empty\">No entries here yet.<br>Add your first income or expense above, or clear the month/search filters.</li>";
+      return;
+    }
+    $("entries").innerHTML = list.map(function(t){
+      var sign = t.type === "income" ? "+" : "−";
+      return "<li class=\"entry\">" +
+        "<span class=\"e-date\">" + prettyDate(t.date) + "</span>" +
+        "<span class=\"e-main\"><span class=\"e-desc\">" + esc(t.description) + "</span>" +
+        "<span class=\"e-cat\" style=\"display:block\">" + esc(t.category) + " · <span class=\"pill " + t.type + "\">" + t.type + "</span></span></span>" +
+        "<span class=\"e-amt " + (t.type === "income" ? "in" : "out") + "\">" + sign + fmt(t.amount) + "</span>" +
+        "<span class=\"e-btns\"><button type=\"button\" class=\"small-btn\" data-edit=\"" + t.id + "\">Edit</button>" +
+        "<button type=\"button\" class=\"small-btn danger\" data-del=\"" + t.id + "\">Delete</button></span></li>";
+    }).join("");
+  }
+  function renderTracker(){ updateTrackerSummary(); }
+  function updateCatList(){
+    var cats = $("eType").value === "income" ? INCOME_CATS : EXPENSE_CATS;
+    $("catList").innerHTML = cats.map(function(c){ return "<option value=\"" + esc(c) + "\">"; }).join("");
+  }
+  function resetEntryForm(){
+    editingId = null;
+    $("entrySubmit").textContent = "+ Add entry";
+    $("entryCancel").style.display = "none";
+    $("eDesc").value = "";
+    $("eAmount").value = "";
+    $("eDate").value = isoDate(new Date());
+  }
+
+  $("eType").addEventListener("change", function(){
+    updateCatList();
+    var cats = $("eType").value === "income" ? INCOME_CATS : EXPENSE_CATS;
+    if (cats.indexOf($("eCategory").value) === -1) $("eCategory").value = cats[0] === "Sales" ? "Sales" : "Stock / materials";
+  });
+  $("entryForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var amount = parseFloat($("eAmount").value);
+    if (!$("eDate").value || !(amount > 0)){ toast("Add a date and an amount bigger than 0."); return; }
+    var data = {
+      date: $("eDate").value,
+      type: $("eType").value,
+      category: $("eCategory").value.trim() || "Other",
+      description: $("eDesc").value.trim() || $("eCategory").value.trim() || "Entry",
+      amount: Math.round(amount * 100) / 100
+    };
+    if (editingId !== null){
+      transactions = transactions.map(function(t){
+        return t.id === editingId ? { id: t.id, date: data.date, type: data.type, category: data.category, description: data.description, amount: data.amount } : t;
+      });
+      toast("Entry updated.");
+    } else {
+      data.id = nextId++;
+      transactions.push(data);
+      toast("Entry added: " + data.description + " · " + fmt(data.amount));
+    }
+    $("fMonth").value = data.date.slice(0,7);
+    resetEntryForm();
+    render();
+  });
+  $("entryCancel").addEventListener("click", function(){ resetEntryForm(); toast("Edit cancelled."); });
+  $("entries").addEventListener("click", function(e){
+    var editBtn = e.target.closest("[data-edit]");
+    var delBtn = e.target.closest("[data-del]");
+    if (editBtn){
+      var t = transactions.filter(function(x){ return x.id === Number(editBtn.getAttribute("data-edit")); })[0];
+      if (!t) return;
+      editingId = t.id;
+      $("eDate").value = t.date;
+      $("eType").value = t.type;
+      updateCatList();
+      $("eCategory").value = t.category;
+      $("eDesc").value = t.description;
+      $("eAmount").value = t.amount;
+      $("entrySubmit").textContent = "Save changes";
+      $("entryCancel").style.display = "";
+      $("entryForm").scrollIntoView({ behavior: "smooth", block: "center" });
+      $("eDesc").focus();
+    }
+    if (delBtn){
+      var id = Number(delBtn.getAttribute("data-del"));
+      transactions = transactions.filter(function(x){ return x.id !== id; });
+      if (editingId === id) resetEntryForm();
+      render();
+      toast("Entry deleted.");
+    }
+  });
+  ["fMonth","fType","fSearch"].forEach(function(id){
+    $(id).addEventListener("input", renderTracker);
+    $(id).addEventListener("change", renderTracker);
+  });
+  $("sampleBtn").addEventListener("click", function(){
+    transactions = sampleEntries();
+    $("fMonth").value = isoDate(new Date()).slice(0,7);
+    resetEntryForm();
+    render();
+    toast("Sample entries restored. Edit them or clear all to start fresh.");
+  });
+  $("clearAllBtn").addEventListener("click", function(){
+    var btn = $("clearAllBtn");
+    if (btn.getAttribute("data-armed") !== "1"){
+      btn.setAttribute("data-armed","1");
+      btn.textContent = "Tap again to clear all";
+      setTimeout(function(){ btn.removeAttribute("data-armed"); btn.textContent = "Clear all"; }, 4000);
+      return;
+    }
+    btn.removeAttribute("data-armed");
+    btn.textContent = "Clear all";
+    transactions = [];
+    resetEntryForm();
+    render();
+    toast("All entries cleared. Add your first entry above.");
+  });
+
+  /* ---------- Export: Excel ---------- */
+  function statusFor(x){
+    if (!lastPlan || lastPlan.income <= 0) return "—";
+    var p = pct(x.amount, lastPlan.income);
+    var lim = LIMITS[x.id] || 10;
+    return p <= lim ? "Healthy" : p <= lim * 1.5 ? "Watch it" : "Too high";
+  }
+  function sortedAll(){
+    return transactions.slice().sort(function(a,b){ return a.date.localeCompare(b.date) || a.id - b.id; });
+  }
+  function downloadXLSX(){
+    if (typeof XLSX === "undefined"){ toast("Excel library could not load. Check your internet and try again."); return; }
+    render();
+    var p = lastPlan, s = trackedSummary();
+    var wb = XLSX.utils.book_new();
+    var summary = [
+      ["Budget plan for " + p.biz],
+      ["Business type", p.type],
+      ["Generated", prettyDate(isoDate(new Date()))],
+      ["Currency", cur().trim()],
+      [],
+      ["Monthly plan", "Amount"],
+      ["Money in (planned income)", p.income],
+      ["Money out (planned expenses)", p.totalOut],
+      ["Money left", p.left],
+      ["Weekly spending limit", Math.round(p.weeklyLimit)],
+      ["Money health score / 100", p.score],
+      [],
+      ["Savings goal", p.goalName],
+      ["Goal amount", p.goalAmt],
+      ["Goal months", p.goalMonths],
+      ["Save every month", Math.round(p.saveNeeded)],
+      [],
+      ["Tracked entries (" + s.label + ")", "Amount"],
+      ["Income tracked", s.income],
+      ["Expenses tracked", s.expense],
+      ["Balance", s.income - s.expense],
+      ["Number of entries", s.count]
+    ];
+    var ws1 = XLSX.utils.aoa_to_sheet(summary);
+    ws1["!cols"] = [{ wch: 38 }, { wch: 20 }];
+    XLSX.utils.book_append_sheet(wb, ws1, "Summary");
+
+    var budgetRows = [["Category","Group","Amount per month","% of income","Status"]];
+    p.fixed.forEach(function(x){ budgetRows.push([x.label,"Fixed",x.amount, p.income>0?Math.round(pct(x.amount,p.income)*10)/10:0, statusFor(x)]); });
+    budgetRows.push(["Total fixed","",p.fixedTotal, p.income>0?Math.round(pct(p.fixedTotal,p.income)*10)/10:0,""]);
+    p.variable.forEach(function(x){ budgetRows.push([x.label,"Variable",x.amount, p.income>0?Math.round(pct(x.amount,p.income)*10)/10:0, statusFor(x)]); });
+    budgetRows.push(["Total variable","",p.varTotal, p.income>0?Math.round(pct(p.varTotal,p.income)*10)/10:0,""]);
+    budgetRows.push(["Money left","",p.left, p.income>0?Math.round(pct(p.left,p.income)*10)/10:0, p.left<0?"Loss":"Profit"]);
+    var ws2 = XLSX.utils.aoa_to_sheet(budgetRows);
+    ws2["!cols"] = [{ wch: 28 }, { wch: 12 }, { wch: 18 }, { wch: 13 }, { wch: 12 }];
+    XLSX.utils.book_append_sheet(wb, ws2, "Budget Plan");
+
+    var txRows = [["Date","Type","Category","Description","Amount","Signed Amount"]];
+    sortedAll().forEach(function(t){
+      txRows.push([t.date, t.type, t.category, t.description, t.amount, t.type === "income" ? t.amount : -t.amount]);
+    });
+    var ws3 = XLSX.utils.aoa_to_sheet(txRows);
+    ws3["!cols"] = [{ wch: 13 }, { wch: 10 }, { wch: 24 }, { wch: 42 }, { wch: 14 }, { wch: 15 }];
+    ws3["!autofilter"] = { ref: "A1:F" + txRows.length };
+    XLSX.utils.book_append_sheet(wb, ws3, "Transactions");
+
+    var tipRows = [["Simple tips for " + p.biz], []];
+    p.tips.forEach(function(t,i){ tipRows.push([(i+1) + ". " + t[0], t[1]]); });
+    var ws4 = XLSX.utils.aoa_to_sheet(tipRows);
+    ws4["!cols"] = [{ wch: 34 }, { wch: 90 }];
+    XLSX.utils.book_append_sheet(wb, ws4, "Tips");
+
+    XLSX.writeFile(wb, fileSlug() + "-budget-tracker.xlsx");
+    toast("Excel file downloading — Summary, Budget Plan, Transactions and Tips.");
+  }
+
+  /* ---------- Export: PDF ---------- */
+  function pdfText(s){
+    return String(s).replace(/₹/g,"Rs ").replace(/[—–]/g,"-").replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/·/g,"-").replace(/−/g,"-");
+  }
+  function pdfTable(doc, head, body, y){
+    if (doc.autoTable){
+      doc.autoTable({
+        head: [head], body: body, startY: y, margin: { left: 14, right: 14 },
+        styles: { fontSize: 9.5, cellPadding: 2.4 },
+        headStyles: { fillColor: [15,61,46], textColor: [200,230,74] },
+        alternateRowStyles: { fillColor: [244,247,244] }
+      });
+      return doc.lastAutoTable.finalY + 8;
+    }
+    doc.setFontSize(9.5);
+    body.forEach(function(row){
+      if (y > 282){ doc.addPage(); y = 16; }
+      doc.text(pdfText(row.join("   |   ")), 14, y);
+      y += 6;
+    });
+    return y + 4;
+  }
+  function downloadPDF(){
+    if (!window.jspdf || !window.jspdf.jsPDF){ toast("PDF library could not load. Check your internet and try again."); return; }
+    render();
+    var p = lastPlan, s = trackedSummary();
+    var doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
+    doc.setFillColor(15,61,46);
+    doc.rect(0, 0, 210, 34, "F");
+    doc.setTextColor(200,230,74);
+    doc.setFont("helvetica","bold"); doc.setFontSize(17);
+    doc.text(pdfText("Budget plan for " + p.biz), 14, 15);
+    doc.setTextColor(255,255,255); doc.setFontSize(10.5); doc.setFont("helvetica","normal");
+    doc.text(pdfText(p.type + "  |  " + prettyDate(isoDate(new Date())) + "  |  Money health: " + p.score + "/100"), 14, 24);
+
+    var y = 44;
+    doc.setTextColor(18,36,28); doc.setFont("helvetica","bold"); doc.setFontSize(13);
+    doc.text("Monthly summary", 14, y); y += 4;
+    y = pdfTable(doc, ["Item","Amount"], [
+      ["Money in (planned income)", pdfText(fmt(p.income))],
+      ["Money out (planned expenses)", pdfText(fmt(p.totalOut))],
+      ["Money left", pdfText(fmt(p.left))],
+      ["Weekly spending limit", pdfText(fmt(p.weeklyLimit))],
+      ["Savings goal: " + pdfText(p.goalName), pdfText(fmt(p.goalAmt) + " in " + p.goalMonths + " months")],
+      ["Save every month", pdfText(fmt(p.saveNeeded))],
+      ["Tracked income (" + s.label + ")", pdfText(fmt(s.income))],
+      ["Tracked expenses (" + s.label + ")", pdfText(fmt(s.expense))],
+      ["Tracked balance", pdfText(fmt(s.income - s.expense))]
+    ], y);
+
+    doc.setFont("helvetica","bold"); doc.setFontSize(13);
+    if (y > 262){ doc.addPage(); y = 16; }
+    doc.text("Budget breakdown", 14, y); y += 4;
+    var rows = [];
+    p.fixed.forEach(function(x){ rows.push([pdfText(x.label), "Fixed", pdfText(fmt(x.amount)), statusFor(x)]); });
+    rows.push(["Total fixed","",pdfText(fmt(p.fixedTotal)),""]);
+    p.variable.forEach(function(x){ rows.push([pdfText(x.label), "Variable", pdfText(fmt(x.amount)), statusFor(x)]); });
+    rows.push(["Total variable","",pdfText(fmt(p.varTotal)),""]);
+    rows.push(["Money left","",pdfText(fmt(p.left)), p.left < 0 ? "Loss" : "Profit"]);
+    y = pdfTable(doc, ["Category","Group","Per month","Status"], rows, y);
+
+    var tx = monthEntries().sort(function(a,b){ return a.date.localeCompare(b.date) || a.id - b.id; });
+    doc.setFont("helvetica","bold"); doc.setFontSize(13);
+    if (y > 262){ doc.addPage(); y = 16; }
+    doc.text(pdfText("Tracked entries - " + s.label), 14, y); y += 4;
+    if (tx.length){
+      y = pdfTable(doc, ["Date","Type","Category","Description","Amount"], tx.map(function(t){
+        return [prettyDate(t.date), t.type, pdfText(t.category), pdfText(t.description),
+          (t.type === "income" ? "+" : "-") + pdfText(fmt(t.amount))];
+      }), y);
+    } else {
+      doc.setFont("helvetica","normal"); doc.setFontSize(10.5);
+      doc.text("No entries tracked for this period.", 14, y + 4); y += 12;
+    }
+
+    doc.setFont("helvetica","bold"); doc.setFontSize(13);
+    if (y > 252){ doc.addPage(); y = 16; }
+    doc.text("Simple tips", 14, y); y += 7;
+    doc.setFont("helvetica","normal"); doc.setFontSize(10.5);
+    p.tips.forEach(function(t,i){
+      var lines = doc.splitTextToSize(pdfText((i+1) + ". " + t[0] + " - " + t[1]), 182);
+      if (y + lines.length * 5.2 > 285){ doc.addPage(); y = 16; }
+      doc.text(lines, 14, y);
+      y += lines.length * 5.2 + 3;
+    });
+
+    var pages = doc.getNumberOfPages();
+    for (var i = 1; i <= pages; i++){
+      doc.setPage(i);
+      doc.setFontSize(8.5); doc.setTextColor(93,111,101);
+      doc.text(pdfText(p.biz + " budget plan  |  Page " + i + " of " + pages), 14, 292);
+    }
+    doc.save(fileSlug() + "-budget-plan.pdf");
+    toast("PDF report downloading.");
+  }
+  ["xlsxBtn","xlsxBtn2"].forEach(function(id){ $(id).addEventListener("click", downloadXLSX); });
+  ["pdfBtn","pdfBtn2"].forEach(function(id){ $(id).addEventListener("click", downloadPDF); });
+
+  /* ---------- Import ---------- */
+  function parseDateValue(v){
+    if (v instanceof Date && !isNaN(v)) return isoDate(v);
+    if (typeof v === "number" && v > 20000){
+      var d = new Date(Math.round((v - 25569) * 86400 * 1000));
+      return d.toISOString().slice(0,10);
+    }
+    var s = String(v || "").trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10);
+    var m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);
+    if (m) return m[3] + "-" + pad(Number(m[2])) + "-" + pad(Number(m[1]));
+    var parsed = new Date(s);
+    return isNaN(parsed) ? "" : isoDate(parsed);
+  }
+  function normalizeRows(rows){
+    var out = [];
+    rows.forEach(function(row){
+      if (!row || typeof row !== "object") return;
+      var map = {};
+      Object.keys(row).forEach(function(k){ map[k.toLowerCase().replace(/[^a-z]/g,"")] = row[k]; });
+      var amount = parseFloat(String(map.amount != null ? map.amount : map.signedamount).replace(/[^0-9.\-]/g,""));
+      var date = parseDateValue(map.date);
+      if (!date || !(Math.abs(amount) > 0)) return;
+      var typeRaw = String(map.type || "").toLowerCase();
+      var type = /expense|out|debit|spent/.test(typeRaw) ? "expense"
+        : /income|in|credit|sale/.test(typeRaw) ? "income"
+        : amount < 0 ? "expense" : "income";
+      var category = String(map.category || "Other").trim() || "Other";
+      out.push({
+        id: nextId++,
+        date: date,
+        type: type,
+        category: category,
+        description: String(map.description || map.note || category).trim() || category,
+        amount: Math.round(Math.abs(amount) * 100) / 100
+      });
+    });
+    return out;
+  }
+  function applyImport(rows){
+    var clean = normalizeRows(rows);
+    if (!clean.length){ toast("No entries found in that file. Use the Transactions sheet from an exported Excel file."); return; }
+    transactions = clean;
+    var latest = clean.slice().sort(function(a,b){ return b.date.localeCompare(a.date); })[0];
+    $("fMonth").value = latest.date.slice(0,7);
+    resetEntryForm();
+    render();
+    toast(clean.length + (clean.length === 1 ? " entry" : " entries") + " imported. You can edit them below.");
+    $("tracker").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  $("importBtn").addEventListener("click", function(){ $("importFile").click(); });
+  $("importFile").addEventListener("change", function(){
+    var file = $("importFile").files[0];
+    $("importFile").value = "";
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onerror = function(){ toast("That file could not be read. Try the exported .xlsx file."); };
+    if (/\.json$/i.test(file.name)){
+      reader.onload = function(){
+        try {
+          var data = JSON.parse(reader.result);
+          applyImport(Array.isArray(data) ? data : data.transactions || []);
+        } catch (err){ toast("That JSON file could not be read."); }
+      };
+      reader.readAsText(file);
+    } else {
+      reader.onload = function(){
+        try {
+          if (typeof XLSX === "undefined"){ toast("Excel library could not load. Check your internet and try again."); return; }
+          var wb = XLSX.read(reader.result, { type: "array", cellDates: true });
+          var sheetName = wb.SheetNames.indexOf("Transactions") !== -1 ? "Transactions" : wb.SheetNames[0];
+          applyImport(XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: "" }));
+        } catch (err){ toast("That file could not be read. Try the exported .xlsx file."); }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+  });
+
+  /* ---------- Init tracker ---------- */
+  transactions = sampleEntries();
+  $("eDate").value = isoDate(new Date());
+  $("fMonth").value = isoDate(new Date()).slice(0,7);
+  updateCatList();
+
+  render();
+})();
+</script>
+</body>
+</html>
